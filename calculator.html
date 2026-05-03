@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator App</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&family=Roboto:wght@400;500&display=swap');
+        :root {
+            --bg: #e9ecef;
+            --calc-bg: #ffffff;
+            --calc-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            --text: #333333;
+            --disp-bg: #f8f9fa;
+            --disp-text: #212529;
+            --btn-bg: #f1f3f5;
+            --btn-text: #495057;
+            --btn-hover: #e2e6ea;
+            --op-bg: #e3f2fd;
+            --op-text: #0d6efd;
+            --op-hover: #cce5ff;
+            --clear-bg: #ffebee;
+            --clear-text: #dc3545;
+            --clear-hover: #f8d7da;
+        }
+        .dark-mode {
+            --bg: #121212;
+            --calc-bg: #1e1e1e;
+            --calc-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            --text: #f8f9fa;
+            --disp-bg: #2b2b2b;
+            --disp-text: #00ffcc;
+            --btn-bg: #333333;
+            --btn-text: #ffffff;
+            --btn-hover: #444444;
+            --op-bg: #ff9800;
+            --op-text: #ffffff;
+            --op-hover: #fb8c00;
+            --clear-bg: #d32f2f;
+            --clear-text: #ffffff;
+            --clear-hover: #b71c1c;
+        }
+        body { font-family: 'Roboto', sans-serif; background: var(--bg); margin: 0; height: 100vh; overflow: hidden; display: flex; justify-content: center; align-items: center; transition: background 0.3s ease; }
+        .calculator { background: var(--calc-bg); padding: max(20px, 3vh) max(15px, 4vw); box-sizing: border-box; width: 100vw; height: 100vh; display: flex; flex-direction: column; transition: all 0.3s ease; }
+        .calculator.minimized { width: 95vw; max-width: 380px; height: 680px; max-height: 95vh; border-radius: 20px; box-shadow: var(--calc-shadow); border: 1px solid rgba(128,128,128,0.2); }
+        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .toolbar-btn { background: transparent; border: none; font-size: 20px; cursor: pointer; color: var(--text); padding: 5px; border-radius: 8px; transition: background 0.2s; }
+        .toolbar-btn:hover { background: var(--btn-hover); }
+        #display { width: 100%; flex: 0 0 15vh; font-family: 'Orbitron', sans-serif; font-size: 8vh; text-align: right; margin-bottom: 20px; padding: 15px 30px; box-sizing: border-box; border-radius: 15px; border: 1px solid rgba(128,128,128,0.1); background: var(--disp-bg); color: var(--disp-text); transition: all 0.3s ease; }
+        .calculator.minimized #display { flex: 0 0 80px; font-size: 40px; padding: 10px 20px; }
+        .buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; flex: 1; }
+        button { font-size: 4vh; border: none; background: var(--btn-bg); color: var(--btn-text); border-radius: 15px; cursor: pointer; transition: all 0.2s ease; font-weight: 500; display: flex; align-items: center; justify-content: center; }
+        .calculator.minimized button { font-size: 24px; border-radius: 12px; }
+        button:hover { background: var(--btn-hover); transform: translateY(-2px); }
+        button:active { transform: translateY(0); }
+        .op { background: var(--op-bg); color: var(--op-text); font-weight: bold; }
+        .op:hover { background: var(--op-hover); }
+        .btn-clear { grid-column: span 4; background: var(--clear-bg); color: var(--clear-text); text-transform: uppercase; letter-spacing: 1px; font-weight: bold; }
+        .btn-clear:hover { background: var(--clear-hover); }
+        @media (max-width: 480px) {
+            .calculator.minimized { height: 85vh; padding: 20px 15px; }
+            .calculator.minimized #display { flex: 0 0 70px; font-size: 32px; padding: 10px 15px; }
+            .buttons { gap: 10px; }
+            button { border-radius: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator" id="calcContainer">
+        <div class="toolbar">
+            <button class="toolbar-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle Theme">🌙</button>
+            <button class="toolbar-btn" onclick="toggleMinimize()" id="minBtn" title="Toggle Size">🗕</button>
+        </div>
+        <input type="text" id="display" disabled>
+        <div class="buttons">
+            <button onclick="appendValue('7')">7</button>
+            <button onclick="appendValue('8')">8</button>
+            <button onclick="appendValue('9')">9</button>
+            <button class="op" onclick="appendValue('/')">/</button>
+            <button onclick="appendValue('4')">4</button>
+            <button onclick="appendValue('5')">5</button>
+            <button onclick="appendValue('6')">6</button>
+            <button class="op" onclick="appendValue('*')">*</button>
+            <button onclick="appendValue('1')">1</button>
+            <button onclick="appendValue('2')">2</button>
+            <button onclick="appendValue('3')">3</button>
+            <button class="op" onclick="appendValue('-')">-</button>
+            <button onclick="appendValue('0')">0</button>
+            <button onclick="appendValue('.')">.</button>
+            <button class="op" onclick="calculateResult()">=</button>
+            <button class="op" onclick="appendValue('+')">+</button>
+            <button class="btn-clear" onclick="clearDisplay()">Clear</button>
+        </div>
+    </div>
+    <script>
+        const display = document.getElementById('display');
+        function appendValue(value) { display.value += value; }
+        function clearDisplay() { display.value = ''; }
+        function calculateResult() {
+            try { display.value = eval(display.value); }
+            catch (error) { display.value = 'Error'; }
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            document.getElementById('themeBtn').textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+        }
+
+        function toggleMinimize() {
+            const calc = document.getElementById('calcContainer');
+            calc.classList.toggle('minimized');
+            document.getElementById('minBtn').textContent = calc.classList.contains('minimized') ? '🗖' : '🗕';
+        }
+    </script>
+</body>
+</html>

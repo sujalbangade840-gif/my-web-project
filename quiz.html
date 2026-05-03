@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz App</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap');
+        body { font-family: 'Nunito', Arial, sans-serif; background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .quiz-container { background: rgba(255, 255, 255, 0.95); padding: 40px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); width: 90%; max-width: 420px; box-sizing: border-box; text-align: center; backdrop-filter: blur(10px); }
+        h3 { color: #333; font-size: 22px; margin-top: 0; margin-bottom: 25px; }
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        button { padding: 12px 20px; border: none; background: #fff; color: #555; border-radius: 10px; cursor: pointer; font-size: 16px; font-weight: 700; transition: all 0.3s ease; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 2px solid #f0f2f5; font-family: inherit; }
+        button:hover { background: #fda085; color: white; border-color: #fda085; transform: translateY(-3px); box-shadow: 0 6px 12px rgba(253, 160, 133, 0.3); }
+        #score { font-size: 28px; font-weight: bold; color: #ff6b81; display: none; padding: 20px 0; }
+        @media (max-width: 480px) { .quiz-container { padding: 30px 20px; } h3 { font-size: 18px; } button { font-size: 15px; padding: 10px; } }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div id="quiz">
+            <h3 id="question">Question goes here</h3>
+            <div class="options" id="options"></div>
+        </div>
+        <div id="score"></div>
+    </div>
+    <script>
+        const quizData = [
+            { question: "What does HTML stand for?", options: ["Hyper Text Markup Language", "Home Tool Markup Language", "Hyperlinks and Text Markup Language"], correct: 0 },
+            { question: "What does CSS stand for?", options: ["Colorful Style Sheets", "Cascading Style Sheets", "Computer Style Sheets"], correct: 1 },
+            { question: "Which symbol is used for comments in JavaScript?", options: ["//", "<!-- -->", "/* */", "Both A and C"], correct: 3 }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const quizEl = document.getElementById('quiz');
+        const scoreEl = document.getElementById('score');
+
+        function loadQuestion() {
+            const currentQuizData = quizData[currentQuestionIndex];
+            questionEl.textContent = currentQuizData.question;
+            optionsEl.innerHTML = '';
+            
+            currentQuizData.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.onclick = () => selectAnswer(index);
+                optionsEl.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (selectedIndex === quizData[currentQuestionIndex].correct) score++;
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) loadQuestion();
+            else showScore();
+        }
+
+        function showScore() {
+            quizEl.style.display = 'none';
+            scoreEl.style.display = 'block';
+            scoreEl.textContent = `You scored ${score} out of ${quizData.length}!`;
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
